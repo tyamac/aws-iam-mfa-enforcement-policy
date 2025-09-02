@@ -1,0 +1,72 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "iam:GetAccountPasswordPolicy",
+                "iam:GetLoginProfile",
+                "iam:ListVirtualMFADevices"
+            ],
+            "Resource": "*",
+            "Effect": "Allow",
+            "Sid": "AllowViewAccountInfo"
+        },
+        {
+            "Action": [
+                "iam:ChangePassword",
+                "iam:GetUser"
+            ],
+            "Resource": "arn:aws:iam::*:user/${aws:username}",
+            "Effect": "Allow",
+            "Sid": "AllowManageOwnPasswords"
+        },
+        {
+            "Action": [
+                "iam:CreateAccessKey",
+                "iam:DeleteAccessKey",
+                "iam:ListAccessKeys",
+                "iam:UpdateAccessKey"
+            ],
+            "Resource": "arn:aws:iam::*:user/${aws:username}",
+            "Effect": "Allow",
+            "Sid": "AllowManageOwnAccessKeys"
+        },
+        {
+            "Action": "iam:CreateVirtualMFADevice",
+            "Resource": "arn:aws:iam::*:mfa/*",
+            "Effect": "Allow",
+            "Sid": "AllowManageOwnVirtualMFADevice"
+        },
+        {
+            "Action": [
+                "iam:DeactivateMFADevice",
+                "iam:EnableMFADevice",
+                "iam:ListMFADevices",
+                "iam:ResyncMFADevice"
+            ],
+            "Resource": "arn:aws:iam::*:user/${aws:username}",
+            "Effect": "Allow",
+            "Sid": "AllowManageOwnUserMFA"
+        },
+        {
+            "Condition": {
+                "BoolIfExists": {
+                    "aws:MultiFactorAuthPresent": "false"
+                }
+            },
+            "Resource": "*",
+            "NotAction": [
+                "iam:CreateVirtualMFADevice",
+                "iam:EnableMFADevice",
+                "iam:GetUser",
+                "iam:ChangePassword",
+                "iam:ListMFADevices",
+                "iam:ListVirtualMFADevices",
+                "iam:ResyncMFADevice",
+                "sts:GetSessionToken"
+            ],
+            "Effect": "Deny",
+            "Sid": "DenyAllExceptListedIfNoMFA"
+        }
+    ]
+}
